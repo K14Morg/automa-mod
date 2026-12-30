@@ -115,12 +115,24 @@ export async function webhook({ data, id }, { refData }) {
       nextBlockId,
       data: returnData,
     };
+//  } catch (error) {
+//    const fallbackErrors = ['Failed to fetch', 'user aborted'];
+//    const executeFallback =
+//      fallbackOutput &&
+//      fallbackErrors.some((message) => error.message.includes(message));
+//    if (executeFallback) {
+//      return {
+//        data: '',
+//        nextBlockId: fallbackOutput,
+//      };
+//    }
+//
+//    error.nextBlockId = nextBlockId;
+//
+//    throw error;
+//  }
   } catch (error) {
-    const fallbackErrors = ['Failed to fetch', 'user aborted'];
-    const executeFallback =
-      fallbackOutput &&
-      fallbackErrors.some((message) => error.message.includes(message));
-    if (executeFallback) {
+    if (fallbackOutput && fallbackOutput.length > 0) {
       return {
         data: '',
         nextBlockId: fallbackOutput,
@@ -128,7 +140,6 @@ export async function webhook({ data, id }, { refData }) {
     }
 
     error.nextBlockId = nextBlockId;
-
     throw error;
   }
 }

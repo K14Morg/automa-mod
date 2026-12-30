@@ -378,6 +378,20 @@ class WorkflowWorker {
         ...(error.ctxData || {}),
       };
 
+      // Любая ошибка выполнения блока Conditions направляется на Fallback
+      if (block.label === 'conditions') {
+        const fallbackBlocks = this.getBlockConnections(
+          block.id,
+          'fallback'
+        );
+
+        if (fallbackBlocks?.length > 0) {
+          addBlockLog('error', errorLogData);
+          executeBlocks(fallbackBlocks, prevBlockData);
+          return;
+        }
+      }
+
       const { onError: blockOnError } = replacedBlock.data;
       if (blockOnError && blockOnError.enable) {
         if (blockOnError.retry && blockOnError.retryTimes) {
